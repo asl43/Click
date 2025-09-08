@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Clicker Suite — Cookie • Capitalist • Tap • Egg • Bitcoin</title>
+  <meta name="theme-color" content="#0b1220" />
+  <style>
+    :root{ --bg:#0b1220; --panel:#0f1724; --accent:#f59e0b; --muted:#94a3b8; --card:#0b1228; --glass: rgba(255,255,255,0.03); }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#071021 0%, #031025 100%);color:#e6eef8}
+    .wrap{max-width:1100px;margin:18px auto;padding:16px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .brand{font-weight:800;font-size:20px}
+    .top-right{display:flex;gap:8px;align-items:center}
+    .pill{background:var(--panel);padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.04)}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .tab{padding:10px 12px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,.04);cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,#f59e0b22,#3b82f622);border:1px solid rgba(255,255,255,.08)}
+    .layout{display:grid;grid-template-columns:1fr 340px;gap:12px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.04)}
+    .game-header{display:flex;justify-content:space-between;align-items:center}
+    .big{font-size:26px;font-weight:800}
+    .counter{font-size:28px;font-weight:900}
+    .controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    button.btn{padding:10px 14px;border-radius:10px;border:none;background:#0ea5e9;color:#041021;font-weight:700;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,.06);color:inherit}
+    .upgrades{display:grid;gap:8px;margin-top:12px}
+    .upg{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.03)}
+    .muted{color:var(--muted);font-size:13px}
+    .shop-grid{display:grid;gap:8px;margin-top:8px}
+    .shop-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.03)}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    /* modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60}
+    .modal.show{display:flex}
+    .sheet{width:min(720px,96vw);background:var(--panel);padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    @media (max-width:980px){ .layout{grid-template-columns:1fr} .top-right{flex-direction:column;align-items:flex-end} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">🟠 Clicker Suite — Vários Clickers</div>
+      <div class="top-right">
+        <div class="pill">💎 <b id="coins">0</b> moedas</div>
+        <div class="pill" id="premiumLabel">🔓 Grátis</div>
+        <button class="btn ghost" id="btnShop">Loja</button>
+        <button class="btn ghost" id="btnAds">Ver Anúncio</button>
+      </div>
+    </header><div class="tabs" id="tabs">
+  <div class="tab active" data-game="cookie">Cookie Clicker</div>
+  <div class="tab" data-game="capitalist">AdVenture Cap.</div>
+  <div class="tab" data-game="tap">Tap Titans Lite</div>
+  <div class="tab" data-game="egg">Egg, Inc. Mini</div>
+  <div class="tab" data-game="btc">Bitcoin Billionaire</div>
+  <div class="tab" data-game="stats">Estatísticas</div>
+</div>
+
+<div class="layout">
+  <main>
+    <div class="card" id="gameCard">
+      <!-- título e counter trocados dinamicamente -->
+      <div class="game-header">
+        <div>
+          <div id="gameTitle" class="big">Cookie Clicker</div>
+          <div id="gameSubtitle" class="muted">Clique para produzir cookies!</div>
+        </div>
+        <div class="counter" id="gameCounter">0</div>
+      </div>
+
+      <div class="controls" id="gameControls">
+        <!-- controls injected -->
+      </div>
+
+      <div class="upgrades" id="gameUpgrades">
+        <!-- upgrade list -->
+      </div>
+
+    </div>
+
+    <div class="card mt-12" id="extraCard">
+      <h4>Descrição</h4>
+      <div id="gameDesc" class="muted">Aqui vai a descrição do mini-game</div>
+    </div>
+  </main>
+
+  <aside>
+    <div class="card">
+      <h4>Loja & Monetização</h4>
+      <div class="muted">Compre moedas (demo), remova anúncios (demo), ative Premium (demo) e assista anúncios recompensados para ganhar moedas.</div>
+
+      <div class="shop-grid mt-8">
+        <div class="shop-item"><div>Pacote de moedas +200</div><div><button class="btn" data-buy="coins-200">Comprar</button></div></div>
+        <div class="shop-item"><div>Pacote de moedas +1000</div><div><button class="btn" data-buy="coins-1000">Comprar</button></div></div>
+        <div class="shop-item"><div>Remover anúncios (demo)</div><div><button class="btn" id="removeAds">Remover</button></div></div>
+        <div class="shop-item"><div>Ativar Premium (demo)</div><div><button class="btn" id="buyPremium">Premium</button></div></div>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,.04)" />
+      <div class="muted">Anúncios simulados — substitua pelo SDK real (AdMob, Unity Ads). Rewarded Ads dão moedas extras.</div>
+    </div>
+
+    <div class="card mt-12">
+      <h4>Estatísticas Rápidas</h4>
+      <div class="muted" id="miniStats">Nenhuma partida ainda</div>
+    </div>
+  </aside>
+</div>
+
+<footer>Feito para protótipo — pronto para integrar AdMob / In-App Purchases / Firebase.</footer>
+
+  </div>  <!-- SHOP / ADS MODAL -->  <div class="modal" id="shopModal"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Loja</h3><button class="btn ghost" id="closeShop">Fechar</button></div>
+  <p class="muted">Compras são simuladas (demo). Integração real: Google Play Billing / App Store in-app.</p>
+  <div class="grid2 mt-8">
+    <div class="card"><h4>Comprar moedas</h4><div style="margin-top:8px"><button class="btn" data-buy="coins-500">Comprar +500</button></div></div>
+    <div class="card"><h4>Remover anúncios</h4><div style="margin-top:8px"><button class="btn" id="shopRemoveAds">Remover (demo)</button></div></div>
+  </div>
+  </div></div>  <div class="modal" id="adModal"><div class="sheet center"><div style="text-align:center"><div class="muted">Anúncio (simulação)</div><h3 id="adTitle">Assista para ganhar 100 moedas</h3><div class="muted mt-8">(Aqui entra o SDK de Rewarded Ad)</div><div style="margin-top:12px"><button class="btn" id="startAd">Assistir (simulado)</button></div><div style="margin-top:8px"><button class="btn ghost" id="closeAd">Fechar</button></div></div></div></div>  <script>
+    // ========= Storage & Economy =========
+    const STORE_KEY='clicker.suite.v1';
+    const store = {
+      data:{ coins:500, premium:false, noAds:false, stats:{}, purchases:[] },
+      load(){ try{ const s=localStorage.getItem(STORE_KEY); if(s) this.data=JSON.parse(s); }catch(e){console.warn(e)} this.syncUI(); },
+      save(){ localStorage.setItem(STORE_KEY,JSON.stringify(this.data)); this.syncUI(); },
+      addCoins(n){ this.data.coins=(this.data.coins||0)+n; this.save(); showToast(`+${n} moedas`); },
+      spendCoins(n){ if(this.data.premium) return true; if((this.data.coins||0)>=n){ this.data.coins-=n; this.save(); return true; } showToast('Moedas insuficientes'); return false; },
+      setPremium(){ this.data.premium=true; this.data.noAds=true; this.addCoins(1000); this.save(); },
+      syncUI(){ document.getElementById('coins').textContent=this.data.coins||0; document.getElementById('premiumLabel').textContent = this.data.premium? '🟣 Premium' : '🔓 Grátis'; document.getElementById('miniStats').textContent = `Moedas: ${this.data.coins} • Premium: ${this.data.premium?'Sim':'Não'}`; }
+    };
+
+    function showToast(msg){ const t=document.createElement('div'); t.textContent=msg; t.style.position='fixed'; t.style.bottom='18px'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.background='#0f1724'; t.style.padding='10px 14px'; t.style.border='1px solid rgba(255,255,255,.06)'; t.style.borderRadius='10px'; t.style.zIndex=90; document.body.appendChild(t); setTimeout(()=>t.remove(),1800); }
+
+    // ========= Games Definitions =========
+    /* Each mini-game will have: id, title, subtitle, desc, state {counter, cps, clickValue}, upgrades[] */
+
+    const Games = {
+      cookie: {
+        id:'cookie', title:'Cookie Clicker', subtitle:'Clique para assar cookies', desc:'Clique para ganhar cookies. Compre cursors e fábricas que geram cookies automaticamente.',
+        state:{ currency:0, perClick:1, cps:0 },
+        upgrades:[ { key:'cursor', name:'Cursor', baseCost:15, cps:0.1 }, { key:'grandma', name:'Avó', baseCost:100, cps:1 }, { key:'factory', name:'Fábrica', baseCost:1100, cps:8 } ],
+        stats:{ clicks:0, bought:{} }
+      },
+      capitalist:{
+        id:'capitalist', title:'AdVenture Capitalist', subtitle:'Invista e aumente sua renda', desc:'Clique para ganhar dinheiro e invista em lojas que geram renda automática.',
+        state:{ currency:0, perClick:1, cps:0 },
+        upgrades:[ { key:'lemon', name:'Barraca de Limonada', baseCost:10, cps:0.2 }, { key:'paper', name:'Jornal', baseCost:100, cps:1 }, { key:'pizza', name:'Pizzaria', baseCost:1000, cps:10 } ],
+        stats:{ clicks:0, bought:{} }
+      },
+      tap:{
+        id:'tap', title:'Tap Titans Lite', subtitle:'Toque para causar dano', desc:'Toque para bater nos inimigos. Contrate heróis que atacam automaticamente.',
+        state:{ currency:0, perTap:1, dps:0 },
+        upgrades:[ { key:'hero1', name:'Herói I', baseCost:50, dps:1 }, { key:'hero2', name:'Herói II', baseCost:500, dps:8 } ],
+        stats:{ taps:0, bought:{} }
+      },
+      egg:{
+        id:'egg', title:'Egg, Inc. Mini', subtitle:'Produza ovos e compre galpões', desc:'Clique para coletar ovos. Melhore galpões para produzir sozinho.',
+        state:{ currency:0, perClick:1, cps:0 },
+        upgrades:[ { key:'coop', name:'Galpão', baseCost:25, cps:0.5 }, { key:'truck', name:'Caminhão', baseCost:250, cps:3 } ],
+        stats:{ clicks:0, bought:{} }
+      },
+      btc:{
+        id:'btc', title:'Bitcoin Billionaire', subtitle:'Minerar cliques (simulado)', desc:'Clique para minerar. Compre rigs que mineram automaticamente.',
+        state:{ currency:0, perClick:1, cps:0 },
+        upgrades:[ { key:'rig', name:'Rig', baseCost:50, cps:0.5 }, { key:'farm', name:'Fazenda', baseCost:600, cps:6 } ],
+        stats:{ clicks:0, bought:{} }
+      }
+    };
+
+    // Current game
+    let currentGame = Games.cookie;
+
+    // ========= Utility: render game UI =========
+    function renderGame(game){
+      currentGame=game;
+      document.getElementById('gameTitle').textContent=game.title;
+      document.getElementById('gameSubtitle').textContent=game.subtitle;
+      document.getElementById('gameDesc').textContent=game.desc;
+      document.getElementById('gameCounter').textContent = formatNumber(game.state.currency);
+      // controls
+      const controls = document.getElementById('gameControls'); controls.innerHTML='';
+      const clickBtn=document.createElement('button'); clickBtn.className='btn'; clickBtn.textContent = game.title.includes('Tap')? 'TAP' : 'CLIQUE'; clickBtn.onclick = ()=>{ onClickGame(game); };
+      controls.appendChild(clickBtn);
+      const autoBtn=document.createElement('button'); autoBtn.className='btn ghost'; autoBtn.textContent = 'Boost x2 (comprar 300 moedas)'; autoBtn.onclick=()=>{ if(store.spendCoins(300)){ game.state.perClick*=2; showToast('Boost x2 ativo!'); } };
+      controls.appendChild(autoBtn);
+      // upgrades
+      const upg = document.getElementById('gameUpgrades'); upg.innerHTML='';
+      game.upgrades.forEach(u=>{
+        const owned = (game.stats.bought[u.key]||0);
+        const cost = Math.ceil(u.baseCost * Math.pow(1.15, owned));
+        const div=document.createElement('div'); div.className='upg';
+        div.innerHTML = `<div><div style="font-weight:800">${u.name} ${owned?`x${owned}`:''}</div><div class="muted">Gera ${u.cps||u.dps||0} por segundo</div></div><div style="text-align:right"><div style="font-weight:800">${formatNumber(cost)}</div><button class='btn ghost' data-buy='${u.key}'>Comprar</button></div>`;
+        upg.appendChild(div);
+      });
+      // wire buy buttons
+      $$("[data-buy]", upg).forEach(b=> b.onclick=()=>{ const key=b.dataset.buy; buyUpgrade(game,key); });
+    }
+
+    // ========= Game mechanics =========
+    function onClickGame(game){
+      const val = game.state.perClick || game.state.perTap || 1;
+      game.state.currency += val; // add to game currency
+      // grant shared coins partially (conversion) — small chance to convert in-game money to shared shop coins
+      if(Math.random()<0.08){ const conv = Math.ceil(val*0.2); store.addCoins(conv); }
+      // stats
+      if(game.stats) { if(game.stats.clicks!==undefined) game.stats.clicks++; if(game.stats.taps!==undefined) game.stats.taps = (game.stats.taps||0)+1; }
+      renderGame(game);
+    }
+
+    function buyUpgrade(game,key){ const u = game.upgrades.find(x=>x.key===key); if(!u) return; const owned = game.stats.bought[key]||0; const cost = Math.ceil(u.baseCost * Math.pow(1.15, owned)); if(!store.spendCoins(cost)) return; game.stats.bought[key] = owned+1; // apply effect
+      if(u.cps) { game.state.cps = (game.state.cps || 0) + u.cps; }
+      if(u.dps) { game.state.dps = (game.state.dps || 0) + u.dps; }
+      showToast(`${u.name} comprado!`);
+      // save stats
+      persistGame(game);
+      renderGame(game);
+    }
+
+    // passive income loop
+    setInterval(()=>{
+      Object.values(Games).forEach(g=>{
+        if(g.state.cps && g.state.cps>0){ g.state.currency += g.state.cps/1; /* per second */ }
+        if(g.state.dps && g.state.dps>0){ g.state.currency += g.state.dps/1; }
+      });
+      // update display if current
+      document.getElementById('gameCounter').textContent = formatNumber(currentGame.state.currency);
+    },1000);
+
+    // ========= Persistence =========
+    function persistGame(game){ const all = JSON.parse(localStorage.getItem('clicker.games')||'{}'); all[game.id]=game; localStorage.setItem('clicker.games', JSON.stringify(all)); }
+    function loadGames(){ try{ const all=JSON.parse(localStorage.getItem('clicker.games')||'{}'); Object.keys(all).forEach(k=>{ if(Games[k]){ // merge
+        Games[k].state = all[k].state || Games[k].state; Games[k].stats = all[k].stats || Games[k].stats;
+      }});
+    }catch(e){console.warn(e);} }
+
+    // ========= Helpers =========
+    function formatNumber(n){ if(n>=1000000) return (n/1000000).toFixed(2)+'M'; if(n>=1000) return (n/1000).toFixed(1)+'k'; return Math.round(n*100)/100; }
+    function $(sel,root=document){ return root.querySelector(sel); }
+    function $$(sel,root=document){ return Array.from((root||document).querySelectorAll(sel)); }
+
+    // ========= Tab wiring =========
+    $$('#tabs .tab').forEach(t=> t.addEventListener('click', ()=>{ $$('#tabs .tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); const id=t.dataset.game; if(id==='stats'){ showStats(); } else { renderGame(Games[id]); } }));
+
+    function showStats(){ document.getElementById('gameTitle').textContent='Estatísticas'; document.getElementById('gameSubtitle').textContent='Visão geral dos mini-games'; document.getElementById('gameDesc').textContent='Resumo das suas progressões locais.'; const c=document.getElementById('gameCounter'); c.textContent='-'; const controls=document.getElementById('gameControls'); controls.innerHTML=''; const upg=document.getElementById('gameUpgrades'); upg.innerHTML=''; const panel=document.createElement('div'); panel.className='grid2'; Object.values(Games).forEach(g=>{ const div=document.createElement('div'); div.className='card'; div.innerHTML = `<div style="font-weight:800">${g.title}</div><div class="muted">Moedas do game: ${formatNumber(g.state.currency)} • Upgrades: ${Object.values(g.stats.bought||{}).reduce((a,b)=>a+b,0)||0}</div>`; panel.appendChild(div); }); upg.appendChild(panel); }
+
+    // ========= Shop & Ads =========
+    document.getElementById('btnShop').onclick = ()=>{ $('#shopModal').classList.add('show'); };
+    document.getElementById('closeShop').onclick = ()=>{ $('#shopModal').classList.remove('show'); };
+    // shop buttons
+    $$('.shop-grid [data-buy]').forEach(b=> b.addEventListener('click', ()=>{ const id=b.dataset.buy; if(id==='coins-200'){ store.addCoins(200); } }));
+    $$('.shop-item [data-buy]').forEach(b=> b.addEventListener('click', ()=>{ const id=b.dataset.buy; if(id==='coins-200'){ store.addCoins(200); } if(id==='coins-1000'){ store.addCoins(1000);} }));
+    $$('.sheet [data-buy]').forEach(b=> b.addEventListener('click', ()=>{ const id=b.dataset.buy; if(id==='coins-500') store.addCoins(500); }));
+    document.getElementById('removeAds').onclick = ()=>{ store.data.noAds=true; store.save(); showToast('Anúncios removidos (demo)'); };
+    document.getElementById('shopRemoveAds').onclick = ()=>{ store.data.noAds=true; store.save(); showToast('Anúncios removidos (demo)'); };
+    document.getElementById('buyPremium').onclick = ()=>{ store.setPremium(); };
+
+    // ad modal
+    document.getElementById('btnAds').onclick = ()=>{ $('#adModal').classList.add('show'); };
+    document.getElementById('closeAd').onclick = ()=>{ $('#adModal').classList.remove('show'); };
+    document.getElementById('startAd').onclick = async ()=>{
+      // simulate rewarded ad: 3s countdown
+      const btn = document.getElementById('startAd'); btn.disabled=true; btn.textContent='Assistindo...'; await new Promise(r=>setTimeout(r,3000)); btn.disabled=false; btn.textContent='Assistir (simulado)'; $('#adModal').classList.remove('show'); const reward= Math.floor(100 + Math.random()*200); store.addCoins(reward); showToast(`+${reward} moedas por assistir`);
+    };
+
+    // generic buy handlers in upgrades area
+    document.addEventListener('click', (e)=>{
+      const target = e.target; if(!target) return; const buy = target.closest('[data-buy]'); if(buy){ const key = buy.dataset.buy; // might be an upgrade key
+        // find in current game
+        const ug = currentGame.upgrades.find(x=>x.key===key);
+        if(ug){ buyUpgrade(currentGame,key); }
+      }
+    });
+
+    // load
+    loadGames(); store.load(); renderGame(Games.cookie);
+
+    // autosave games
+    setInterval(()=>{ Object.values(Games).forEach(g=> persistGame(g)); store.save(); },5000);
+
+    // small helper to expose for dev testing
+    window._CLICKER = { Games, store, renderGame };
+  </script></body>
+</html>
